@@ -22,9 +22,58 @@ Installs best practices as **a single source of truth** (`.ai/upstream/`) refere
 
 ## Installation
 
+### Via Packagist (após publicar)
+
 ```bash
 composer require podtech/skill
 ```
+
+### Via repositório local (desenvolvimento / antes de publicar)
+
+No `composer.json` do seu projeto Laravel:
+
+```json
+{
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../podtech-skill",
+            "options": { "symlink": true }
+        }
+    ],
+    "require": {
+        "podtech/skill": "^1.0"
+    }
+}
+```
+
+```bash
+composer require podtech/skill:^1.0
+```
+
+### Via repositório Git (antes do Packagist)
+
+```json
+{
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/podtech/skill"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "require": {
+        "podtech/skill": "dev-main"
+    }
+}
+```
+
+```bash
+composer require podtech/skill:dev-main
+```
+
+---
 
 ### 1. Publish convention files
 

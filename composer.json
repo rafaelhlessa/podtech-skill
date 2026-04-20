@@ -1,6 +1,7 @@
 {
     "name": "podtech/skill",
     "description": "PodTech engineering conventions and AI skills for Laravel projects — backend, shadcn-vue frontend, database modeling, and RPI workflow.",
+    "version": "1.0.0",
     "keywords": ["laravel", "conventions", "claude", "cursor", "copilot", "ai", "skills", "shadcn-vue"],
     "type": "library",
     "license": "MIT",
