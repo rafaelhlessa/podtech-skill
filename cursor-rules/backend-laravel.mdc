@@ -1,0 +1,129 @@
+---
+description: >
+  Apply for ALL Laravel/PHP backend tasks: controllers, services, repositories,
+  jobs, queues, APIs, middlewares, policies, form requests, or any server-side logic.
+  Also for code reviews, refactoring, N+1 problems, security, cache, queues, jobs.
+  Always write backend code that follows these standards.
+alwaysApply: false
+---
+
+# Backend Laravel — Boas Práticas
+
+## Arquitetura em Camadas
+
+```
+Controller → FormRequest → Service → Repository → Model
+                                  ↘ Job/Event (side effects)
+```
+
+- **Controller**: só orquestra — recebe request, chama service, retorna response
+- **FormRequest**: toda validação e autorização aqui, nunca no controller
+- **Service**: lógica de negócio pura, sem dependência de HTTP
+- **Repository**: abstração de queries complexas
+- **Model**: relacionamentos, scopes, casts — sem lógica de negócio
+
+```php
+// Controller correto
+class InvoiceController extends Controller
+{
+    public function __construct(private InvoiceService $service) {}
+
+    public function store(StoreInvoiceRequest $request): JsonResponse
+    {
+        $invoice = $this->service->create($request->validated());
+        return response()->json(new InvoiceResource($invoice), 201);
+    }
+}
+
+// Service correto
+class InvoiceService
+{
+    public function create(array $data): Invoice
+    {
+        return DB::transaction(function () use ($data) {
+            $invoice = Invoice::create(Arr::except($data, ['items']));
+            $invoice->items()->createMany($data['items']);
+            event(new InvoiceCreated($invoice));
+            return $invoice->load('items');
+        });
+    }
+}
+```
+
+## Performance
+
+```php
+// Eager loading — SEMPRE obrigatório
+Invoice::with(['client:id,name', 'items.product'])->paginate(15);
+
+// Paginação obrigatória em listagens
+Invoice::with('client')->orderByDesc('created_at')->paginate(
+    request('per_page', 15)
+);
+
+// Cache para dados calculados
+$stats = Cache::remember("client:{$id}:stats", now()->addHour(), fn() =>
+    Invoice::where('client_id', $id)
+        ->selectRaw('COUNT(*) as total, SUM(amount) as revenue')
+        ->first()
+);
+```
+
+## Segurança
+
+```php
+// FormRequest com validação e autorização
+class StoreInvoiceRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()->can('create', Invoice::class);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'client_id' => ['required', 'integer', 'exists:clients,id'],
+            'due_date'  => ['required', 'date', 'after:today'],
+            'items'     => ['required', 'array', 'min:1'],
+        ];
+    }
+}
+
+// Resources: nunca expor mais do que necessário
+class InvoiceResource extends JsonResource
+{
+    public function toArray($request): array
+    {
+        return [
+            'id'     => $this->id,
+            'total'  => $this->total,
+            'status' => $this->status,
+            'client' => new ClientResource($this->whenLoaded('client')),
+        ];
+    }
+}
+```
+
+## Desacoplamento
+
+```php
+// Side effects em eventos/listeners, nunca inline no service
+event(new InvoiceWasCreated($invoice)); // listener cuida de email, telegram, etc.
+
+// Jobs para processamento pesado
+ProcessInvoicePdf::dispatch($invoice)->onQueue('reports');
+SendInvoiceEmail::dispatch($invoice)->delay(now()->addSeconds(10));
+```
+
+## Checklist
+
+- [ ] Controller sem lógica de negócio
+- [ ] FormRequest com validação e autorização
+- [ ] Eager loading em todas as queries com relacionamentos
+- [ ] Paginação em todas as listagens
+- [ ] Side effects em jobs ou listeners
+- [ ] Cache para dados calculados/agregados
+- [ ] Policy verificada antes de qualquer operação
+- [ ] Nenhum dado retornado sem Resource/Transformer
+- [ ] Dados sensíveis em `$hidden` ou `encrypted` cast

@@ -1,0 +1,154 @@
+---
+description: >
+  Apply for ALL Vue.js frontend tasks: components, pages, layouts, dashboards,
+  forms, tables, modals, navigation, or any visual interface. Also for any mention
+  of "componente", "tela", "layout", "UI", "formulário", "tabela", "dashboard",
+  "responsivo", shadcn, Tailwind, or making screens "bonitos", "modernos", "limpos".
+alwaysApply: false
+---
+
+# Frontend — shadcn-vue + Design System
+
+## Stack Base
+
+- **Componentes**: shadcn-vue (sempre preferir sobre componentes custom)
+- **Estilização**: Tailwind CSS + CSS variables do shadcn para tokens de cor
+- **Vue**: Composition API com `<script setup lang="ts">`
+- **Forms**: vee-validate + zod
+- **Toasts**: vue-sonner
+- **Ícones**: lucide-vue-next
+
+## Estrutura Padrão de Página
+
+```vue
+<template>
+  <div class="flex flex-col gap-6 p-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Título</h1>
+        <p class="text-sm text-muted-foreground">Descrição da página</p>
+      </div>
+      <Button @click="openCreate">
+        <PlusIcon class="mr-2 h-4 w-4" />
+        Novo Item
+      </Button>
+    </div>
+
+    <!-- Conteúdo -->
+    <Card>
+      <CardContent class="p-0">
+        <DataTable :columns="columns" :data="items" />
+      </CardContent>
+    </Card>
+  </div>
+</template>
+```
+
+## Componentes shadcn-vue — Usar Sempre
+
+| Necessidade | Componente |
+|---|---|
+| Tabelas | `<DataTable>` + TanStack Table |
+| Formulários | `<Form>` + vee-validate |
+| Modais | `<Dialog>`, `<AlertDialog>` |
+| Toasts | `<Sonner>` |
+| Seletores | `<Select>`, `<Combobox>` |
+| Datas | `<DatePicker>` |
+| Menus | `<DropdownMenu>` |
+| Status | `<Badge variant="...">` |
+
+```vue
+<!-- ❌ Nunca criar botão custom desnecessário -->
+<button class="bg-blue-500 text-white px-4 py-2 rounded">Salvar</button>
+
+<!-- ✅ Sempre usar shadcn -->
+<Button variant="default">Salvar</Button>
+<Button variant="outline">Cancelar</Button>
+<Button variant="destructive">Excluir</Button>
+```
+
+## Formulários com Validação
+
+```vue
+<script setup lang="ts">
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
+import * as z from 'zod'
+
+const schema = toTypedSchema(z.object({
+  name:   z.string().min(2, 'Mínimo 2 caracteres'),
+  amount: z.number().positive('Valor deve ser positivo'),
+}))
+
+const { handleSubmit, isSubmitting } = useForm({ validationSchema: schema })
+const onSubmit = handleSubmit(async (values) => { await save(values) })
+</script>
+
+<template>
+  <form @submit="onSubmit" class="space-y-4">
+    <FormField name="name" v-slot="{ componentField }">
+      <FormItem>
+        <FormLabel>Nome</FormLabel>
+        <FormControl><Input v-bind="componentField" /></FormControl>
+        <FormMessage />
+      </FormItem>
+    </FormField>
+    <Button type="submit" :disabled="isSubmitting" class="w-full">
+      <Loader2Icon v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" />
+      Salvar
+    </Button>
+  </form>
+</template>
+```
+
+## Estados de UI — Todos Obrigatórios
+
+```vue
+<!-- Loading -->
+<div v-if="loading" class="flex items-center justify-center py-12">
+  <Loader2Icon class="h-6 w-6 animate-spin text-muted-foreground" />
+</div>
+
+<!-- Empty state -->
+<div v-else-if="!items.length" class="flex flex-col items-center justify-center py-16 text-center">
+  <InboxIcon class="h-10 w-10 text-muted-foreground mb-3" />
+  <h3 class="font-medium">Nenhum registro encontrado</h3>
+  <p class="text-sm text-muted-foreground mt-1">Comece criando o primeiro.</p>
+  <Button class="mt-4" @click="openCreate">Criar agora</Button>
+</div>
+
+<!-- Error -->
+<div v-else-if="error" class="rounded-lg border border-destructive/20 bg-destructive/5 p-4">
+  <p class="text-sm text-destructive">{{ error }}</p>
+  <Button variant="outline" size="sm" class="mt-2" @click="retry">Tentar novamente</Button>
+</div>
+
+<div v-else><!-- conteúdo --></div>
+```
+
+## Feedbacks ao Usuário
+
+```typescript
+import { toast } from 'vue-sonner'
+
+toast.success('Salvo com sucesso')
+toast.error('Erro ao salvar', { description: error.message })
+
+const id = toast.loading('Salvando...')
+await save()
+toast.dismiss(id)
+toast.success('Salvo!')
+```
+
+## Checklist
+
+- [ ] Usa componentes shadcn-vue
+- [ ] Responsivo: mobile, tablet, desktop
+- [ ] Estados: loading, empty, error, success
+- [ ] Formulários com zod + vee-validate
+- [ ] Toasts para todas as ações
+- [ ] Ícones via lucide-vue-next
+- [ ] Cores via variáveis CSS do shadcn
+- [ ] Props tipadas com TypeScript
+- [ ] Componente < 150 linhas por arquivo

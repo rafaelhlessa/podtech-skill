@@ -1,0 +1,50 @@
+{
+    "name": "podtech/skill",
+    "description": "PodTech engineering conventions and AI skills for Laravel projects — backend, shadcn-vue frontend, database modeling, and RPI workflow.",
+    "keywords": ["laravel", "conventions", "claude", "cursor", "copilot", "ai", "skills", "shadcn-vue"],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "PodTech"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^10.0|^11.0|^12.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^2.0",
+        "orchestra/testbench": "^8.0|^9.0",
+        "pestphp/pest": "^2.0|^3.0",
+        "pestphp/pest-plugin-laravel": "^2.0|^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "PodTech\\Skill\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PodTech\\Skill\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "PodTech\\Skill\\SkillServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "analyse": "phpstan analyse"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
